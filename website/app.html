@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenBoost App</title>
+  <meta name="description" content="The OpenBoost client app — publish, auto-fit and boost across TikTok, YouTube and Facebook, entirely from your browser.">
+  <meta name="theme-color" content="#0b0f1d">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/main.css">
+</head>
+<body>
+
+<header class="app-topbar">
+  <div class="container app-topbar-inner">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="OpenBoost logo"> OpenBoost</a>
+    <span class="badge" id="engine-badge" title="Decision engine in use">engine: …</span>
+    <span class="badge badge-warn" id="demo-badge" title="Demo data is on until you connect platforms">demo data</span>
+    <span class="spacer"></span>
+    <a class="btn btn-ghost btn-sm" href="./docs.html">Docs</a>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/sdeac2026-dotcom/openboost" target="_blank" rel="noreferrer">GitHub</a>
+  </div>
+</header>
+
+<nav class="app-tabs" id="tabs" aria-label="App sections"></nav>
+
+<main id="view" class="app-main container"></main>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="assets/app.js" defer></script>
+
+</body>
+</html>
