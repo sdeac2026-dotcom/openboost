@@ -25,7 +25,7 @@ wasm-pack build --target web --out-dir ../website/src/wasm
 - **No engagement automation.** Any PR that simulates views, likes, follows or comments will be rejected. We optimize real signals and buy official ad inventory — nothing else.
 - **Keep it client-side.** New features must work from a static host with no mandatory backend. The optional relay may only pass OAuth exchanges through.
 - **Keep parity.** If you change the math in `core/` (budget bandit, targeting, AutoFit), mirror it in `website/src/engine.ts` — the TS build is what ships by default.
-- **Commit the build.** `docs/` is the live site; run `npm run build` and include it in your PR so the Pages site updates on merge.
+- **Don't commit build output.** CI builds and commits `docs/` automatically on merge to `main` — the Pages site updates itself. (No lockfile is committed either; deps are just esbuild + typescript.)
 - Small PRs, clear descriptions, tests for new math.
 
 ## Contribution license grant

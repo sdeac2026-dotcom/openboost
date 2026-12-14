@@ -6,5 +6,10 @@ dist/
 .env
 .env.*
 
+# No lockfile committed: dependencies are exactly esbuild + typescript, and
+# CI installs them fresh on every run (see .github/workflows/ci.yml).
+package-lock.json
+
 # NOTE: docs/ is intentionally committed — it is the compiled static site
-# served by GitHub Pages (source: main branch /docs folder).
+# served by GitHub Pages (source: main branch /docs folder). CI builds and
+# commits it automatically; you rarely need to commit it by hand.

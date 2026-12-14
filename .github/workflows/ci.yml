@@ -4,6 +4,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: write
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -12,7 +15,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npm run typecheck
+
+  # The compiled site in docs/ is built and committed here so contributors
+  # never need to commit build output by hand. GitHub Pages serves main /docs.
+  publish-docs:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - name: Ensure canonical AGPL-3.0 LICENSE text
+        run: |
+          if [ ! -s LICENSE ]; then
+            curl -fsSL https://raw.githubusercontent.com/spdx/license-list-data/main/text/AGPL-3.0-only.txt -o LICENSE
+            echo "LICENSE materialized from the canonical SPDX text"
+          fi
       - run: npm run build
+      - name: Commit compiled site (docs/)
+        run: |
+          git config user.name "openboost-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/ LICENSE
+          git diff --cached --quiet || git commit -m "build: compiled site for GitHub Pages [skip ci]"
+          git push
