@@ -37,12 +37,18 @@ jobs:
             "https://api.github.com/repos/${{ github.repository }}/pages")
           if [ "$code" = "404" ]; then
             echo "Pages not enabled — enabling from main /docs …"
-            curl -s -X POST \
+            resp=$(curl -s -w "\n%{http_code}" -X POST \
               -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
               -H "Accept: application/vnd.github+json" \
               "https://api.github.com/repos/${{ github.repository }}/pages" \
-              -d '{"build_type":"legacy","source":{"branch":"main","path":"/docs"}}'
-            echo "done"
+              -d '{"build_type":"legacy","source":{"branch":"main","path":"/docs"}}')
+            status=$(echo "$resp" | tail -1)
+            if [ "$status" != "201" ] && [ "$status" != "409" ]; then
+              echo "Pages enable FAILED (HTTP $status):"
+              echo "$resp" | head -n -1
+              exit 1
+            fi
+            echo "Pages enabled (HTTP $status)"
           else
             echo "Pages already enabled (HTTP $code) — nothing to do."
           fi
