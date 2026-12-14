@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenBoost — Documentation</title>
+  <meta name="description" content="OpenBoost documentation: platform APIs and OAuth scopes, the chunked upload pipeline, AutoFit specs, the paid boost engine, privacy and licensing.">
+  <meta name="theme-color" content="#0b0f1d">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/main.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="OpenBoost logo"> OpenBoost</a>
+    <div class="nav-links">
+      <a href="./docs.html">Docs</a>
+      <a href="https://github.com/sdeac2026-dotcom/openboost" target="_blank" rel="noreferrer">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="./app.html">Launch app</a>
+    </div>
+  </div>
+</nav>
+
+<main class="section">
+  <div class="container docs-layout">
+
+    <aside class="docs-toc">
+      <a href="#quickstart">Quick start</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#apis">The six APIs</a>
+      <a href="#scopes">Scopes &amp; permissions</a>
+      <a href="#uploads">Upload pipeline (240 MB+)</a>
+      <a href="#autofit">AutoFit optimizer</a>
+      <a href="#boost">Paid boost engine</a>
+      <a href="#insights">Insights loop</a>
+      <a href="#privacy">Privacy &amp; deletion</a>
+      <a href="#mobile">Mobile &amp; performance</a>
+      <a href="#selfhost">Self-hosting</a>
+      <a href="#licensing">Licensing &amp; revenue</a>
+      <a href="#roadmap">Roadmap</a>
+    </aside>
+
+    <div class="docs-body">
+
+      <h1>Documentation</h1>
+      <p class="muted">Everything you need to run OpenBoost for an agency or a brand — written for operators, not just developers.</p>
+
+      <h2 id="quickstart">Quick start</h2>
+      <p>You need three things: a browser, one file, and (eventually) your own platform API apps.</p>
+      <ol>
+        <li><b>Use the hosted app</b> at <a href="./app.html">sdeac2026-dotcom.github.io/openboost/app.html</a> — nothing to install. It starts in <b>demo mode</b> with sample data so you can explore everything first.</li>
+        <li><b>Register your developer apps</b> on each platform you publish to (Google Cloud Console, TikTok for Developers, Meta for Developers). This is unavoidable on every platform — the API keys belong to you, so no one sits between you and the networks.</li>
+        <li><b>Connect</b> inside the app's Connect tab: paste each client ID and run the OAuth flow. Scopes are pre-selected; the tables below explain each one.</li>
+      </ol>
+      <p>Self-hosting on your own GitHub Pages is a two-minute fork — see <a href="#selfhost">Self-hosting</a>.</p>
+
+      <h2 id="architecture">Architecture</h2>
+      <p>OpenBoost is a <b>static site with no backend</b>. That is not a compromise — it is the design:</p>
+      <ul>
+        <li><b>UI &amp; orchestration:</b> TypeScript, bundled with esbuild, served from GitHub Pages. No frameworks, no tracking, minimal JavaScript.</li>
+        <li><b>Decision engine:</b> Rust compiled to WebAssembly — budget allocation (Thompson-sampling bandit), market reach estimation, AutoFit compliance. A TypeScript parity build ships by default so the site works everywhere; the WASM build swaps in when compiled.</li>
+        <li><b>Storage:</b> media files in the browser's Origin Private File System (OPFS), records in IndexedDB, preferences in localStorage. Nothing on a server, ever.</li>
+        <li><b>Compute:</b> file slicing, compliance analysis and reach math run on your device while you use the app. When you close the tab, nothing keeps running.</li>
+        <li><b>Optional relay:</b> two platforms don't allow token exchange from the browser (see <a href="#scopes">Scopes</a>). OpenBoost ships an open-source, 60-line Cloudflare Worker you can deploy yourself for that one call — or paste the token manually. Everything else stays fully client-side.</li>
+      </ul>
+      <pre><code>┌────────────────────────────── your browser ──────────────────────────────┐
+│  app.html / app.js (TypeScript)                                          │
+│  ├─ Connect   OAuth 2.0 PKCE  ──▶ TikTok / Google / Meta authorize URLs   │
+│  ├─ Library   OPFS staging ──▶ chunked resumable uploads (8 MB slices)   │
+│  ├─ AutoFit   Rust/WASM + TS parity ──▶ compliance reports, ffmpeg jobs  │
+│  ├─ Boost     bandit + CPM model ──▶ Marketing API campaign specs         │
+│  └─ Privacy   OPFS + IndexedDB wipe, remote delete endpoints             │
+│  storage: IndexedDB (records) · OPFS (media) · localStorage (prefs)      │
+└───────────────────────────────────────────────────────────────────────────┘
+        no OpenBoost server — the browser talks to platform APIs directly</code></pre>
+
+      <h2 id="apis">The six APIs</h2>
+      <p>Six APIs cover everything a social campaign needs — three for publishing, three for paid amplification:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>API</th><th>Platform</th><th>Used for</th><th>Browser-direct?</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>TikTok Content Posting API</td><td>TikTok</td><td>Direct Post uploads, video management</td><td>Partial — token exchange needs the relay</td></tr>
+          <tr><td>2</td><td>YouTube Data API v3</td><td>YouTube</td><td>Resumable uploads, metadata, deletion</td><td>Yes — Google supports browser OAuth + CORS</td></tr>
+          <tr><td>3</td><td>Meta Graph API</td><td>Facebook / Instagram</td><td>Page &amp; Reels publishing, deletion, insights</td><td>Partial — token exchange needs the relay</td></tr>
+          <tr><td>4</td><td>TikTok Marketing API</td><td>TikTok</td><td>Paid boosts (In-Feed ads), targeting, reporting</td><td>Via Business Center auth</td></tr>
+          <tr><td>5</td><td>Google Ads API</td><td>YouTube / Display</td><td>Paid boosts (video campaigns)</td><td>Needs developer-token approval</td></tr>
+          <tr><td>6</td><td>Meta Marketing API</td><td>FB / IG</td><td>Paid boosts (Reels, feed ads), audiences</td><td>Yes, once a page token exists</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">How connection works: OpenBoost is a registered <i>OAuth 2.0 public client</i> in each flow. You register the app on the platform, get a client ID, and OpenBoost sends you to the platform's own consent screen — you approve the scopes below, the platform redirects back with a code, and the code becomes a token stored only in your browser. OpenBoost never proxies your content or credentials.</p>
+
+      <h2 id="scopes">Scopes &amp; permissions</h2>
+      <p>These are the exact authorization scopes the app requests. Scope names reflect platform documentation at the time of writing — platforms evolve them, so always cross-check your developer console before submitting an app for review.</p>
+
+      <h3>YouTube (Google OAuth 2.0 — Data API v3)</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Scope</th><th>Grants</th><th>Why the app needs it</th></tr></thead>
+        <tbody>
+          <tr><td><code>https://www.googleapis.com/auth/youtube.upload</code></td><td>Upload videos</td><td>The core publishing permission — required by <code>videos.insert</code> and the resumable upload session.</td></tr>
+          <tr><td><code>https://www.googleapis.com/auth/youtube.readonly</code></td><td>Read channel &amp; video data</td><td>Fills the Library with what's published, checks privacy state, finds the video ID for deletion.</td></tr>
+          <tr><td><code>https://www.googleapis.com/auth/yt-analytics.readonly</code></td><td>Read YouTube Analytics</td><td>Views, likes, watch time by day — feeds the insights loop and the budget bandit.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">For paid boosts via Google Ads: <code>https://www.googleapis.com/auth/adwords</code> plus a Google Ads developer token (requires approval). In "Testing" consent mode, up to 100 test users work immediately — enough for one agency team; full verification is needed for public rollout.</p>
+
+      <h3>TikTok (Login Kit + Content Posting API)</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Scope</th><th>Grants</th><th>Why the app needs it</th></tr></thead>
+        <tbody>
+          <tr><td><code>user.info.basic</code></td><td>Basic account identity</td><td>Required base scope for Login Kit.</td></tr>
+          <tr><td><code>video.upload</code></td><td>Upload videos</td><td>File upload to the creator's account.</td></tr>
+          <tr><td><code>video.publish</code></td><td>Publish videos</td><td>Direct Post — publishing with title, privacy level and scheduling.</td></tr>
+          <tr><td><code>video.list</code></td><td>List published videos</td><td>Manifest for the deletion flow and insights.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Direct Post requires an audited/approved Content Posting API app. For paid boosts, the TikTok Marketing API is authorized through Business Center with per-advertiser permissions (campaign, ad group, creative, reporting) rather than classic OAuth scopes.</p>
+
+      <h3>Meta (Facebook Pages / Instagram — Graph API)</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Scope</th><th>Grants</th><th>Why the app needs it</th></tr></thead>
+        <tbody>
+          <tr><td><code>pages_show_list</code></td><td>See the user's Pages</td><td>Let you pick which client Page to publish to.</td></tr>
+          <tr><td><code>pages_manage_posts</code></td><td>Create/manage Page posts</td><td>Publishing videos and Reels to the Page.</td></tr>
+          <tr><td><code>pages_read_engagement</code></td><td>Read engagement metadata</td><td>Post insights (views, reactions) and Page-level metrics.</td></tr>
+          <tr><td><code>read_insights</code></td><td>Read insights</td><td>Historical performance for the insights loop.</td></tr>
+          <tr><td><code>business_management</code></td><td>Business assets</td><td>Working across client Business Manager assets cleanly.</td></tr>
+          <tr><td><code>instagram_content_publish</code></td><td>Publish to IG (optional)</td><td>Cross-posting Reels to a linked Instagram Professional account.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Paid boosts: <code>ads_management</code> + <code>ads_read</code> through the Marketing API, which requires app review and business verification for Advanced Access. Meta app review realistically takes days-to-weeks — plan client onboarding around it.</p>
+
+      <div class="callout" style="margin-top:24px">
+        <h3>The one honest caveat: CORS on token exchange</h3>
+        <p style="margin-bottom:0">Google allows the OAuth code-to-token exchange directly from the browser. TikTok and Meta do not send CORS headers on their token endpoints — a deliberate platform-side rule, not an OpenBoost limitation. You have two options, both supported: deploy the free <a href="https://github.com/sdeac2026-dotcom/openboost/tree/main/relay">relay worker</a> (60 lines, self-hosted, passes the exchange through without storing anything), or paste the access token manually once per connection. After the exchange, every Graph/open API call runs browser-direct as normal.</p>
+      </div>
+
+      <h2 id="uploads">Upload pipeline — 240 MB and beyond</h2>
+      <p>Yes, a 240 MB file uploads successfully — the constraint is the platform's own limit (YouTube: 256 GB; TikTok direct post: 4 GB; Meta: 10 GB), not the browser. The pipeline is built so file size barely matters:</p>
+      <ol>
+        <li><b>Staging, not loading.</b> The file is streamed into OPFS (Origin Private File System) on first selection. The app never holds the full file in memory; it reads <code>file.slice(offset, offset + 8 MB)</code> slices on demand.</li>
+        <li><b>Resumable protocol.</b> YouTube uses its official resumable session: one POST creates the session, then each 8 MB chunk is PUT with a <code>Content-Range</code> header; HTTP 308 means "keep going". Drop your connection at 200 MB and it resumes from the last acknowledged byte.</li>
+        <li><b>Chunked direct post.</b> TikTok's Content Posting API initializes an upload with <code>video_size</code> + <code>chunk_size</code> + <code>total_chunk_count</code>, then accepts chunks at the returned upload URL. Meta uses its resumable start/transfer/finish phases.</li>
+        <li><b>Persisted progress.</b> Each chunk acknowledged updates a job record in IndexedDB, so a closed tab or a crash never loses more than one 8 MB slice.</li>
+      </ol>
+      <p class="small muted">Rule of thumb: a 240 MB upload on a 50 Mbps uplink takes roughly 6–7 minutes. Bandwidth is the only bottleneck; CPU stays idle because no transcode happens during transfer.</p>
+
+      <h2 id="autofit">AutoFit optimizer</h2>
+      <p>Each platform ranks video on different inputs. AutoFit checks your file against each spec and hands you the exact fix, including a ready-to-run ffmpeg job (a full in-browser WASM transcode is on the roadmap; today the job runs anywhere you like and the result re-enters the Library):</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Platform</th><th>Aspect</th><th>Sweet spot</th><th>Max</th><th>Bitrate</th><th>#1 ranking input</th></tr></thead>
+        <tbody>
+          <tr><td>TikTok</td><td>9:16</td><td>~34s</td><td>10 min</td><td>~8 Mbps</td><td>Completion rate (first 3s decide most of it)</td></tr>
+          <tr><td>YouTube Shorts</td><td>9:16</td><td>&lt;60s</td><td>3 min</td><td>~10 Mbps</td><td>Average view % + swipe-through</td></tr>
+          <tr><td>YouTube</td><td>16:9</td><td>4–12 min</td><td>12 h</td><td>~12 Mbps</td><td>Thumbnail CTR × avg view duration</td></tr>
+          <tr><td>FB/IG Reels</td><td>9:16</td><td>≤30s</td><td>90s</td><td>~8 Mbps</td><td>Shares &amp; comments</td></tr>
+          <tr><td>Facebook Feed</td><td>4:5</td><td>~60s</td><td>4 min</td><td>~8 Mbps</td><td>Comments, shares (native video, no outbound links)</td></tr>
+        </tbody>
+      </table></div>
+      <p>Compliance checks cover aspect ratio, minimum resolution, duration windows, estimated bitrate (size ÷ duration), safe zones (UI overlays, caption bands), and hook timing. Each report scores the file 0–100 with concrete fixes, e.g.:</p>
+      <pre><code>ffmpeg -i master.mp4 \
+  -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2" \
+  -c:v libx264 -b:v 8M -r 30 -c:a aac -b:a 192k \
+  -movflags +faststart tiktok.mp4</code></pre>
+
+      <h2 id="boost">Paid boost engine</h2>
+      <p>When you pay to boost, you enter each platform's <b>ad auction</b>. Understanding the mechanism is what lets OpenBoost convert budget into views and likes efficiently:</p>
+      <ol>
+        <li><b>You set a budget, an objective and an audience.</b> OpenBoost structures this as one campaign per platform, targeted by country (US, EU, UK presets with per-country lists), age, gender and interests.</li>
+        <li><b>The platform auctions every impression.</b> Your bid is combined with your predicted engagement rate (the platform's machine-learned estimate, seeded by your organic performance) against other advertisers. This is why AutoFit matters: a file with a strong 3-second hook has a higher predicted engagement rate and wins auctions more cheaply.</li>
+        <li><b>Reach follows spend ÷ CPM.</b> OpenBoost estimates projected views as <code>budget / eCPM × 1000</code> using planning CPM ranges per market and platform (US TikTok In-Feed ≈ $6–12, YouTube video ≈ $9–16, Shorts ≈ $3–8, Meta Reels ≈ $4–9; EU 20–40% cheaper), and projects likes from each platform's typical like-rate on views. All ranges are editable and recalibrate from your delivery data.</li>
+        <li><b>The bandit reallocates nightly.</b> A Thompson-sampling multi-armed bandit (the Rust/WASM core) models each platform's <i>views-per-dollar</i> as a Gamma posterior: <code>shape = 1 + views/1000</code>, <code>rate = 1 + spend/100</code>. Each round it samples one efficiency per platform and splits the next budget proportionally — keeping a 15% exploration reserve so an underperforming platform can recover. Platforms that convert budget into views get more; platforms that don't, don't.</li>
+        <li><b>Likes compound reach.</b> Paid impressions earn organic engagement; early engagement raises predicted rates in future auctions; higher predicted rates lower effective CPMs. That loop — paid seed, organic compounding — is the mechanism that pushes both views and likes per dollar up over a campaign.</li>
+      </ol>
+      <p class="small muted">Campaign specs export as JSON in each Marketing API's shape (Meta <code>/act_{id}/campaigns</code> + ad sets, Google Ads video campaigns, TikTok campaigns/ad groups), so a media buyer can import them directly or OpenBoost can create them live once API access is approved.</p>
+
+      <h2 id="insights">Insights loop</h2>
+      <p>Every night's plan improves on the last: YouTube Analytics pulls views/likes/watch-time by day directly from the browser; TikTok and Meta metrics flow through their content and insights endpoints (relay where needed). Aggregates per platform become the bandit's arms, reach estimates recalibrate against delivered CPMs, and the dashboard tracks the only numbers that matter: views per dollar, like rate, and per-platform trend.</p>
+
+      <h2 id="privacy">Privacy &amp; deletion</h2>
+      <ul>
+        <li><b>Local wipe:</b> one click clears OPFS media, IndexedDB records, localStorage and caches — with a confirmation and an audit entry, so "delete my files after publishing" is a feature, not a request.</li>
+        <li><b>Remote deletion:</b> published posts are tracked in a manifest (platform + remote ID). Deleting runs through each platform's official endpoint — YouTube <code>DELETE /youtube/v3/videos</code>, TikTok <code>POST /v2/post/publish/content/delete/</code>, Meta <code>DELETE /{object-id}</code> — with per-item confirmation.</li>
+        <li><b>Data inventory:</b> the Privacy tab shows exactly what is stored where, with storage usage, and a JSON export/backup.</li>
+      </ul>
+
+      <h2 id="mobile">Mobile &amp; performance</h2>
+      <p>The site is mobile-first responsive: single-column layouts under 640px, scrollable tab navigation, tap-friendly controls, tables that scroll horizontally instead of breaking. Performance budget: one CSS file (~14 KB), one JS bundle for the app only (~40 KB minified, landing/docs load zero JS), system fonts, no third-party requests. The whole landing page is a handful of requests and renders on a mid-range phone over 3G in well under two seconds. Heavy work — uploads, transcodes — belongs on desktop; planning, boosting and monitoring are fully usable from a phone.</p>
+
+      <h2 id="selfhost">Self-hosting</h2>
+      <ol>
+        <li>Fork the repository.</li>
+        <li>In your fork: Settings → Pages → Source: "Deploy from a branch" → <code>main</code> / <code>/docs</code> — the compiled site is already committed, so your copy is live immediately.</li>
+        <li>Point your platform apps' OAuth redirect URIs at your new app URL.</li>
+        <li>To rebuild from source: <code>npm install &amp;&amp; npm run build</code> (writes <code>docs/</code>), then commit. The optional relay is a single <code>wrangler deploy</code> from the <code>relay/</code> folder.</li>
+      </ol>
+
+      <h2 id="licensing">Licensing &amp; revenue</h2>
+      <p>OpenBoost is <b>AGPL-3.0-only</b> with a commercial tier:</p>
+      <ul>
+        <li><b>Everyone:</b> free to use, modify and self-host, including commercially. If you run a modified version as a network service, AGPL §13 requires sharing that source with its users.</li>
+        <li><b>Commercial license:</b> for agencies and products that want to embed OpenBoost without AGPL obligations — per-team/per-company terms, warranty, support. Open an issue labeled <code>commercial-inquiry</code>.</li>
+        <li><b>Why this model:</b> permissive licenses (MIT/Apache) let anyone close the code and resell it; AGPL keeps improvements public while making enterprise embedding the paid product — the proven Grafana/MinIO/iText/Qt pattern.</li>
+        <li>Contributors grant the project owners the right to include their contributions in the commercial offering (see LICENSE-NOTICE.md) — this is what makes the dual license legally workable.</li>
+      </ul>
+
+      <h2 id="roadmap">Roadmap</h2>
+      <ul>
+        <li>In-browser transcode via ffmpeg.wasm with WebCodecs acceleration</li>
+        <li>Live campaign creation through all three Marketing APIs</li>
+        <li>Scheduling with per-market publish windows learned from your own insights</li>
+        <li>Client workspaces (multi-brand) and shareable PDF reports</li>
+        <li>WASM engine as the default with the TS parity build as fallback</li>
+      </ul>
+
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container row">
+    <div>
+      <a class="brand" href="./" style="margin-bottom:6px"><img src="assets/logo.svg" alt=""> OpenBoost</a>
+      <p class="small">Open-source, client-side publishing &amp; paid amplification.<br>Licensed AGPL-3.0 · Commercial licenses available.</p>
+    </div>
+    <div class="small">
+      <p><a href="./">Home</a> · <a href="./app.html">App</a> · <a href="https://github.com/sdeac2026-dotcom/openboost" target="_blank" rel="noreferrer">GitHub</a></p>
+      <p>© 2026 OpenBoost contributors.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
