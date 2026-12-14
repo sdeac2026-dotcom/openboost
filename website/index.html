@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenBoost — Publish everywhere. Boost what performs.</title>
+  <meta name="description" content="The open-source, client-side growth platform for TikTok, YouTube and Facebook. No accounts. No servers. Your API keys never leave your browser.">
+  <meta name="theme-color" content="#0b0f1d">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/main.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="OpenBoost logo"> OpenBoost</a>
+    <div class="nav-links">
+      <a href="./docs.html">Docs</a>
+      <a href="https://github.com/sdeac2026-dotcom/openboost" target="_blank" rel="noreferrer">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="./app.html">Launch app</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <h1>Publish everywhere.<br>Boost what performs.</h1>
+      <p class="lead">OpenBoost is the open-source, client-side growth platform for marketing teams. Publish to TikTok, YouTube and Facebook from one place, auto-fit every video to each platform's algorithm, and spend your boost budget where it converts — all from your browser, with no backend and no login.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="./app.html">Launch the app</a>
+        <a class="btn btn-ghost" href="./docs.html">Read the docs</a>
+      </div>
+      <div class="chips">
+        <span class="chip"><b>100%</b> client-side</span>
+        <span class="chip">Rust / WASM engine</span>
+        <span class="chip">AGPL-3.0 open source</span>
+        <span class="chip">Zero backend</span>
+      </div>
+    </div>
+    <div class="term" aria-hidden="true">
+      <div class="t-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="dim">// openboost engine — sample run</div>
+      <div>$ openboost publish client-spot.mp4</div>
+      <div class="dim">  autofit  tiktok  9:16  ... <span class="ok">PASS</span> (score 96)</div>
+      <div class="dim">  autofit  shorts  9:16  ... <span class="ok">PASS</span> (score 91)</div>
+      <div class="dim">  autofit  reels   9:16  ... <span class="accent">WARN</span> (trim to 90s)</div>
+      <div>$ openboost boost --budget 500 --market US,EU</div>
+      <div class="dim">  tiktok    <span class="ok">$260</span>  est. 32,500 views</div>
+      <div class="dim">  shorts    <span class="ok">$140</span>  est. 24,600 views</div>
+      <div class="dim">  meta      <span class="ok">$100</span>  est. 15,200 views</div>
+      <div class="dim">  bandit: tiktok winning — 68% vs 27% vs 41% eff.</div>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Everything a social team needs. Nothing it doesn't.</h2>
+      <p>Six platform APIs, one pipeline. OpenBoost stays honest: it optimizes what the algorithms actually measure and never fakes engagement.</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span> Connect your APIs</h3>
+        <p>Standard OAuth 2.0 flows against TikTok, YouTube and Meta — publishing and ads. Your client IDs and tokens live in your browser only. The exact scopes you need are documented per platform.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#6d7cff" stroke-width="2"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span> 240 MB uploads, chunked</h3>
+        <p>Large files stream from your device in resumable 8 MB chunks — no server, no memory blow-ups, no re-starting from zero when a connection drops. Files stage to your browser's private storage (OPFS).</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8z"/></svg></span> AutoFit optimizer</h3>
+        <p>Every video is checked against each platform's spec — aspect ratio, duration windows, bitrate, safe zones, hook timing — and you get the exact ffmpeg job to reformat it before it ships.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#6d7cff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span> Paid boost engine</h3>
+        <p>Set a budget and a target market — the engine projects reach through each platform's ad auction, then splits spend with a Thompson-sampling bandit that shifts dollars to whatever is converting.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-6 3 4 5-8"/></svg></span> Insights loop</h3>
+        <p>Pull real performance numbers per platform, see views-per-dollar and like rates, and let the same data drive the next budget split. Demo mode works out of the box before you connect anything.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#6d7cff" stroke-width="2"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/></svg></span> Your data, deletable</h3>
+        <p>Everything lives in your browser — IndexedDB for records, OPFS for media. One click wipes local data; published posts can be deleted through each platform's official API, on demand.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>How it works</h2>
+      <p>A campaign takes minutes. The complexity — chunked uploads, OAuth, auction math, bandit allocation — stays under the hood.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Connect</h3><p>One-time OAuth per platform. Register your own developer app, paste your client ID, approve the scopes. Nothing is sent to our servers — there are none.</p></div>
+      <div class="step"><h3>Upload &amp; AutoFit</h3><p>Drop a 240 MB master file. It stages locally, gets analyzed, and compliance checks plus reframing jobs are generated for every target platform.</p></div>
+      <div class="step"><h3>Publish</h3><p>Queue the same video to TikTok, YouTube (long-form or Shorts) and Facebook/Instagram with per-platform titles, captions and privacy settings. Resumable chunks handle the transfer.</p></div>
+      <div class="step"><h3>Boost &amp; optimize</h3><p>Allocate a budget. The engine projects reach per platform, the bandit re-balances spend nightly from your insights, and every dollar follows what actually earns views.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="callout">
+      <h3>Algorithm-friendly — never fake growth.</h3>
+      <p class="mt0" style="margin-bottom:0">OpenBoost optimizes the signals the platforms genuinely rank on: completion rate, swipe-through, watch time, shares and comments — and buys reach only through the official ad APIs. There are no bots, no purchased likes, no engagement farms; those get accounts banned and clients burned. Growth here is compounding and real.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Open source, with a business model</h2>
+      <p>The core is free forever under AGPL-3.0. Teams that want to embed it without AGPL obligations buy a commercial license — that revenue funds development.</p>
+    </div>
+    <div class="price">
+      <div class="plan">
+        <h3>Community</h3>
+        <div class="amount">$0</div>
+        <p class="muted small">AGPL-3.0 · full source</p>
+        <ul>
+          <li>All publishing, AutoFit and boost features</li>
+          <li>Self-host on GitHub Pages or any static host</li>
+          <li>Connect your own platform API apps</li>
+          <li>Commercial use allowed (AGPL applies)</li>
+        </ul>
+        <a class="btn btn-primary" href="./app.html">Launch now</a>
+      </div>
+      <div class="plan featured">
+        <span class="tag">Commercial</span>
+        <h3>Business license</h3>
+        <div class="amount">Contact</div>
+        <p class="muted small">For agencies &amp; SaaS</p>
+        <ul>
+          <li>Embed OpenBoost in your product without AGPL §13 obligations</li>
+          <li>White-label and OEM terms</li>
+          <li>Warranty and support included</li>
+          <li>Funds the open-source core</li>
+        </ul>
+        <a class="btn btn-primary" href="https://github.com/sdeac2026-dotcom/openboost/issues/new?labels=commercial-inquiry" target="_blank" rel="noreferrer">Request pricing</a>
+      </div>
+      <div class="plan">
+        <h3>Managed</h3>
+        <div class="amount">Soon</div>
+        <p class="muted small">Hosted convenience</p>
+        <ul>
+          <li>We run the relay for OAuth on CORS-strict platforms</li>
+          <li>Multi-client workspaces</li>
+          <li>Scheduled boosts &amp; reporting</li>
+          <li>Your data still stays yours</li>
+        </ul>
+        <a class="btn btn-ghost" href="https://github.com/sdeac2026-dotcom/openboost/issues/new?labels=commercial-inquiry" target="_blank" rel="noreferrer">Join waitlist</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Frequently asked</h2></div>
+    <div class="faq">
+      <details>
+        <summary>Do you get my passwords or my clients' logins?</summary>
+        <p>No. Connections are standard OAuth 2.0 authorization flows against each platform. OpenBoost stores the resulting tokens in your browser's IndexedDB — on your device, not on any server. Disconnecting revokes them.</p>
+      </details>
+      <details>
+        <summary>Where does my content and data live?</summary>
+        <p>In your browser only: media files stage to the Origin Private File System (OPFS), records to IndexedDB, preferences to localStorage. There is no OpenBoost server to leak. A privacy view shows exactly what is stored and wipes it on request.</p>
+      </details>
+      <details>
+        <summary>Can it really handle a 240 MB video from a browser?</summary>
+        <p>Yes. The file streams from disk in slices and uploads as resumable 8 MB chunks via each platform's official upload protocol (YouTube resumable sessions, TikTok chunked direct post, Meta resumable transfers). The whole file is never held in memory, and interrupted uploads resume.</p>
+      </details>
+      <details>
+        <summary>How is this free — and how does it make money?</summary>
+        <p>The code is AGPL-3.0 open source, so anyone can self-host it free. Revenue comes from commercial licenses for teams that want to embed OpenBoost without AGPL source-disclosure obligations, plus a managed hosting tier for convenience. See the docs' licensing section.</p>
+      </details>
+      <details>
+        <summary>Does it work on mobile?</summary>
+        <p>The site is fully responsive and the app is usable on modern mobile browsers for planning, boosting and reviewing insights. Heavy transcode jobs and very large uploads are better done on desktop, where you have more storage and CPU.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section center">
+  <div class="container">
+    <h2>Ready when you are.</h2>
+    <p class="muted" style="max-width:52ch;margin:0 auto 22px">No signup. No credit card. Open the app, try demo mode, and connect your APIs when you're convinced.</p>
+    <a class="btn btn-primary" href="./app.html">Launch OpenBoost</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container row">
+    <div>
+      <a class="brand" href="./" style="margin-bottom:6px"><img src="assets/logo.svg" alt=""> OpenBoost</a>
+      <p class="small">Open-source, client-side publishing &amp; paid amplification.<br>Licensed AGPL-3.0 · Commercial licenses available.</p>
+    </div>
+    <div class="small">
+      <p><a href="./docs.html">Documentation</a> · <a href="./app.html">App</a> · <a href="https://github.com/sdeac2026-dotcom/openboost" target="_blank" rel="noreferrer">GitHub</a></p>
+      <p>© 2026 OpenBoost contributors.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
