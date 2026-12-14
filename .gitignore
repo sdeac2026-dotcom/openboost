@@ -1,0 +1,10 @@
+node_modules/
+target/
+dist/
+*.log
+.DS_Store
+.env
+.env.*
+
+# NOTE: docs/ is intentionally committed — it is the compiled static site
+# served by GitHub Pages (source: main branch /docs folder).
