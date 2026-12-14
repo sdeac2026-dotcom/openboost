@@ -1,0 +1,34 @@
+# One-time: enables GitHub Pages (main branch, /docs folder) on first push.
+# Uses the workflow's own GITHUB_TOKEN, so it needs no secrets.
+name: Enable Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable Pages if not enabled
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages")
+          if [ "$code" = "404" ]; then
+            echo "Pages not enabled — enabling from main /docs ..."
+            curl -s -X POST \
+              -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/pages" \
+              -d '{"build_type":"legacy","source":{"branch":"main","path":"/docs"}}'
+            echo "done"
+          else
+            echo "Pages already enabled (HTTP $code) — nothing to do."
+          fi
